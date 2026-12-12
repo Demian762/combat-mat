@@ -423,7 +423,7 @@ body:not(.is-master) .master-only { display:none; }
         <div></div>
       </div>
       </div>
-      <button class="btn bd" onclick="clearTerrain()" style="margin:8px 0 0">Limpiar terreno</button>
+      <button class="btn bd" onclick="clearTerrain(this)" style="margin:8px 0 0">Limpiar terreno</button>
     </div>
 
     <div class="section">
@@ -2377,7 +2377,16 @@ function terrFrame(now){
   const t0=performance.now();drawTerrScene(now/1000);
   terrFrameGap=Math.min(250,Math.max(50,(performance.now()-t0)*4));
 }
-function clearTerrain(){
+let clearTerrTimer=null;
+function clearTerrain(btn){
+  // Primer clic: pide confirmación; segundo clic dentro de 3 s: limpia.
+  if(!clearTerrTimer){
+    btn.textContent='¿Seguro?';
+    clearTerrTimer=setTimeout(()=>{clearTerrTimer=null;btn.textContent='Limpiar terreno';},3000);
+    return;
+  }
+  clearTimeout(clearTerrTimer);clearTerrTimer=null;
+  btn.textContent='Limpiar terreno';
   S.terrain={};
   db.ref(ROOT+'/scenes/'+activeScene+'/terrain').remove();
   renderTerrain();
